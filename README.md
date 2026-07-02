@@ -1,15 +1,15 @@
-# Distributed Online Auction System
+# eBay: An Online Auction System
 
 A microservices-based auction engine built in C++17, featuring real-time bidding with fine-grained concurrency control, UDP price broadcasts, and secure payment processing.
 
 ## Architecture
 
 ```
-┌─────────┐    TCP     ┌──────────────┐    TCP     ┌─────────────┐
-│  Client  │◄─────────►│  Auth :5001  │◄──────────►│ Market :5002│
-│  (CLI)   │           └──────────────┘            │             │
-│          │◄─────────────────TCP──────────────────►│  Auction    │
-│          │◄╌╌╌╌╌╌╌╌╌╌╌╌╌UDP :5003╌╌╌╌╌╌╌╌╌╌╌╌╌╌│  Manager    │
+┌─────────┐    TCP    ┌──────────────┐    TCP      ┌─────────────┐
+│  Client │◄─────────►│  Auth :5001  │◄──────────► │ Market :5002│
+│  (CLI)  │           └──────────────┘             │             │
+│         │◄─────────────────TCP──────────────────►│  Auction    │
+│         │◄╌╌╌╌╌╌╌╌╌╌╌╌╌UDP :5003╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │  Manager    │
 └─────────┘           (price broadcasts)           │             │
                                                    │  UDP Bcast  │
                                                    └──────┬──────┘
@@ -21,7 +21,7 @@ A microservices-based auction engine built in C++17, featuring real-time bidding
 
 ## Key Design Decisions
 
-### Fine-Grained Locking (not queues)
+### Fine-Grained Locking
 Each `AuctionItem` has its own `std::mutex`. Bids on **different items** proceed in **parallel** with zero contention. Bids on the **same item** are serialized under the item-level lock (held for microseconds during price comparison + update only).
 
 ### Auth Flag Pattern
@@ -97,7 +97,7 @@ eBay/
 
 ## Test Results
 ```
-  ✅ 32/32 tests passed
+  - 32/32 tests passed
   - Auth: register, login, token verify, duplicates, invalid creds
   - Market: create, bid accept/reject, self-bid block, expiry, results
   - Payment: HMAC verification, transaction processing
